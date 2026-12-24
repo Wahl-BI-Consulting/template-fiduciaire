@@ -32,31 +32,41 @@ const ouvreApres = (n) => { while (ferme(n)) n++; return n; };
 
 /* ---------- Grand livre ---------- */
 const NOMS_T = ["1er", "2e", "3e", "4e"];
+// Situation de l'entreprise, partagée par le registre, l'échéancier TVA et la liste du bouclement
+const etat = { avs: 1, tva: 3, forme: "societe", cloture: 11 };
+const finFevrier = (a) => jour(a, 2, 1) - 1;
 function echeances(debut, fin) {
   const l = [], met = (n, libelle, qui, loi, detail) => { if (n >= debut && n <= fin) l.push({ n, libelle, qui, loi, detail }); };
-  const d = lire(debut);
-  for (let k = -1; k < 4; k++) {
-    const t = lire(jour(d.a, d.m + k, 1)), { a, m } = t, prec = MOIS[(m + 11) % 12];
+  const d = lire(debut), nbMois = Math.ceil((fin - debut) / 28) + 2;
+  for (let k = -1; k < nbMois; k++) {
+    const { a, m } = lire(jour(d.a, d.m + k, 1)), prec = MOIS[(m + 11) % 12], tr = (m / 3 + 3) % 4;
     met(ouvreApres(jour(a, m, 5)), `Pièces ${de(prec)} à déposer`, "Vous", false, "Factures et relevés bancaires, en ligne ou à la fiduciaire.");
-    met(jour(a, m, 10), `Cotisations AVS ${de(prec)}`, "Bureau", true, "Paiement dû dans les dix jours qui suivent la fin du mois (art. 34 RAVS).");
+    if (etat.avs === 1) met(jour(a, m, 10), `Cotisations AVS ${de(prec)}`, "Bureau", true, "Paiement dû dans les dix jours après la fin du mois (art. 34 RAVS).");
+    if (etat.avs === 3 && m % 3 === 0) met(jour(a, m, 10), `Cotisations AVS, ${NOMS_T[tr]} trim.`, "Bureau", true, "Paiement dû dans les dix jours après la fin du trimestre (art. 34 RAVS).");
     met(ouvreApres(jour(a, m, 20)), `Rapport mensuel ${de(prec)}`, "Bureau", false, "Résultat, trésorerie et factures ouvertes sur deux pages.");
-    met(ouvreAvant(jour(a, m, 25)), `Salaires ${de(MOIS[m])}`, "Bureau", false, "Fiches envoyées et ordre de paiement prêt à signer.");
+    if (etat.avs) met(ouvreAvant(jour(a, m, 25)), `Salaires ${de(MOIS[m])}`, "Bureau", false, "Fiches envoyées et ordre de paiement prêt à signer.");
     if (m % 3 === 0) {
-      const tr = (m / 3 + 3) % 4;
       met(ouvreApres(jour(a, m, 15)), "Point trimestriel", "À deux", false, "Une heure pour lire les chiffres du trimestre et décider de la suite.");
-      met(jour(a, m, 1) - 1 + 60, `TVA du ${NOMS_T[tr]} trimestre`, "Bureau", true, "Décompte et paiement dans les 60 jours après la fin du trimestre (art. 71 et 86 LTVA).");
+      if (etat.tva === 3) met(jour(a, m, 1) - 1 + 60, `TVA du ${NOMS_T[tr]} trimestre`, "Bureau", true, "Décompte et paiement dans les 60 jours après la fin du trimestre (art. 71 et 86 LTVA).");
     }
-    if (m === 0) {
+    if (etat.tva === 6 && m % 6 === 0) met(jour(a, m, 1) - 1 + 60, `TVA du ${m ? "1er" : "2e"} semestre`, "Bureau", true, "Décompte et paiement dans les 60 jours après la fin du semestre (art. 71 et 86 LTVA).");
+    if (etat.tva === 12) {
+      if (m === 1) met(finFevrier(a), `Décompte TVA ${a - 1}`, "Bureau", true, "Décompte annuel remis et payé avant la fin de février.");
+      if (m === 4 || m === 7 || m === 10) met(jour(a, m, 30), "Acompte TVA", "Bureau", true, "Montant fixé par l’Administration fédérale des contributions. Un seul acompte, le 30 août, avec les taux de la dette fiscale nette.");
+    }
+    if (m === 0 && etat.avs) {
       met(jour(a, 0, 30), "Décompte annuel AVS", "Bureau", true, "Salaires de l’année annoncés à la caisse dans les 30 jours (art. 36 RAVS).");
       met(ouvreAvant(jour(a, 0, 31)), `Certificats de salaire ${a - 1}`, "Bureau", false, "Un certificat par personne employée dans l’année.");
     }
     if (m === 2) met(jour(a, 2, 15), "Déclaration d’impôt vaudoise", "Bureau", true, "Délai ordinaire des personnes physiques. La fiduciaire demande la prolongation si nécessaire.");
-    if (m === 5) met(jour(a, 5, 30), `Comptes ${a - 1} à approuver`, "Vous", true, "Assemblée générale dans les six mois après la clôture au 31 décembre (art. 699 CO).");
+    if (etat.forme === "societe" && m === (etat.cloture + 6) % 12) met(jour(a, m + 1, 1) - 1, "Comptes annuels à approuver", "Vous", true, `Assemblée générale dans les six mois après la clôture à fin ${MOIS[etat.cloture]} (art. 699 et 805 CO).`);
   }
   return l.sort((x, y) => x.n - y.n || y.loi - x.loi);
 }
+// Un délai qui tombe un jour fermé : la date utile est le dernier jour ouvré avant
+const veille = (n) => ferme(n) ? `Dernier jour ouvré avant : ${long(ouvreAvant(n))}.` : "";
 
-const livre = $("#livre"), gauche = $("#page-gauche"), droite = $("#page-droite"), curseur = $("#curseur"), lecture = $("#lecture"), regle = $("#regle");
+const livre = $("#livre"), gauche = $("#page-gauche"), droite = $("#page-droite"), curseur = $("#curseur"), lecture = $("#lecture"), regle = $("#regle"), stylo = $("#stylo"), affichage = $("#affichage");
 const LIGNES = 8, TOMES = 6; // six doubles pages : un an d'avance
 let tome = 0, liste = [], tourne = false;
 
@@ -75,7 +85,13 @@ function rendre() {
   remplir(gauche, a, debut, tome * 2 + 1, `À reporter : ${pluriel(a.length, "échéance")}`);
   remplir(droite, b, debut + 30, tome * 2 + 2, `Total avec report : <b>${pluriel(liste.length, "échéance")}</b>, dont ${pluriel(lois, "légale")}`);
   $("#page-avant").hidden = tome === 0; $("#page-apres").hidden = tome === TOMES - 1;
-  graduer(debut); viser(Math.max(0, (liste.find((e) => e.loi) || liste[0]).n - debut));
+  graduer(debut); poser(); viser(Math.max(0, (liste.find((e) => e.loi) || liste[0]).n - debut));
+}
+// Le stylo repose sur les premières lignes libres, là où s'écrira la prochaine échéance
+function poser() {
+  const libres = [gauche, droite].map((p) => $$("tr.vide", p).length), c = libres[0] > 2 ? 0 : libres[1] > 2 ? 1 : -1;
+  stylo.classList.toggle("leve", c < 0); if (c < 0) return;
+  stylo.style.setProperty("--sx", c); stylo.style.setProperty("--rang", 2 + LIGNES - libres[c] + (libres[c] - 3) / 2);
 }
 // Les 60 graduations, les débuts de mois et un cran par échéance
 function graduer(debut) {
@@ -90,12 +106,12 @@ function graduer(debut) {
   $("#graduations").innerHTML = s; curseur.setAttribute("aria-label", `Parcourir les jours ${tome * 60} à ${tome * 60 + 59}`);
 }
 function viser(i) {
-  const n = AUJ + tome * 60 + i, dans = n - AUJ; curseur.value = i; regle.style.setProperty("--p", i / 59);
+  const n = AUJ + tome * 60 + i, dans = n - AUJ; curseur.value = i; affichage.textContent = dans; regle.style.setProperty("--p", i / 59);
   const suite = liste.find((e) => e.n >= n), jourd = suite ? liste.filter((e) => e.n === suite.n) : [];
   const quand = dans === 0 ? "Aujourd’hui" : dans === 1 ? "Demain" : `Dans ${dans}${NB}jours`;
   let t = `<b>${quand}, ${long(n)}</b> `;
   if (!suite) t += "<span>Plus rien sur cette double page.</span>";
-  else if (suite.n === n) t += `<span>${jourd.map((e) => e.libelle).join(" et ")}. ${jourd[0].detail}</span>`;
+  else if (suite.n === n) t += `<span>${jourd.map((e) => e.libelle).join(" et ")}. ${jourd[0].detail} ${veille(n)}</span>`;
   else t += `<span>Rien ce jour. Prochaine ligne ${suite.n - n === 1 ? "le lendemain" : `${suite.n - n}${NB}jours plus tard`} : ${suite.libelle}.</span>`;
   lecture.innerHTML = t; curseur.setAttribute("aria-valuetext", lecture.textContent.trim());
   $$("tr[data-n]", livre).forEach((r) => r.classList.toggle("vise", !!suite && +r.dataset.n === suite.n));
@@ -111,7 +127,7 @@ async function tourner(sens) {
   tome += sens; rendre();
   const b = $(sens > 0 ? "#page-apres" : "#page-avant"); if (b.hidden) $(sens > 0 ? "#page-avant" : "#page-apres").focus({ preventScroll: true });
   if (!anime) return;
-  tourne = true;
+  tourne = true; stylo.classList.add("leve");
   const avance = sens > 0, fixe = avance ? avG : avD, recto = avance ? avD : avG, verso = copie(avance ? gauche : droite, "verso");
   fixe.classList.add("fantome"); fixe.style[avance ? "left" : "right"] = "26px";
   const f = document.createElement("div"); f.className = "feuillet"; f.setAttribute("aria-hidden", "true");
@@ -121,7 +137,7 @@ async function tourner(sens) {
   $(".voile", verso).animate([{ opacity: .34 }, { opacity: .3, offset: .5 }, { opacity: 0 }], o);
   $(".voile", fixe).animate([{ opacity: 0 }, { opacity: .16, offset: .7 }, { opacity: 0 }], o);
   await f.animate([{ transform: "rotateY(0)" }, { transform: `rotateY(${v}deg)` }], o).finished.catch(() => {});
-  f.remove(); fixe.remove(); tourne = false;
+  f.remove(); fixe.remove(); tourne = false; poser();
 }
 $("#page-apres").addEventListener("click", () => tourner(1)); $("#page-avant").addEventListener("click", () => tourner(-1));
 
@@ -130,35 +146,60 @@ const methode = $("#methode"), cloture = $("#cloture");
 cloture.innerHTML = MOIS.map((m, i) => `<option value="${i}"${i === 11 ? " selected" : ""}>fin ${m}</option>`).join("");
 let dates = [];
 function delais() {
-  const pas = +methode.value, { a } = lire(AUJ), l = [];
+  const pas = +methode.value, { a } = lire(AUJ), l = []; etat.cloture = +cloture.value;
   for (let m = -12; l.length < 12 / pas + (pas > 3 ? 1 : 0); m += pas) {
-    const debut = jour(a, m, 1), fin = jour(a, m + pas, 1) - 1, du = fin + 60; if (du < AUJ) continue;
+    const debut = jour(a, m, 1), fin = jour(a, m + pas, 1) - 1, du = pas === 12 ? finFevrier(lire(fin).a + 1) : fin + 60; if (du < AUJ) continue;
     const d = lire(debut), nom = pas === 3 ? `${NOMS_T[d.m / 3]} trimestre ${d.a}` : pas === 6 ? `${d.m ? "2e" : "1er"} semestre ${d.a}` : `Année ${d.a}`;
-    l.push({ nom, debut, fin, du, titre: `Décompte TVA, ${nom[0].toLowerCase() + nom.slice(1)}`, detail: "Décompte et paiement dus 60 jours après la fin de la période." });
+    l.push({ nom, debut, fin, du, titre: `Décompte TVA, ${nom[0].toLowerCase() + nom.slice(1)}`, detail: pas === 12 ? "Décompte annuel à remettre et à payer avant la fin de février." : "Décompte et paiement dus 60 jours après la fin de la période." });
   }
+  if (pas === 12) for (let k = 0, n = 0; n < 3; k++) {
+    const m = [4, 7, 10][k % 3], an = a + Math.floor(k / 3), du = jour(an, m, 30); if (du < AUJ) continue; n++;
+    l.push({ nom: `Acompte, ${COURT[m]}`, debut: du, fin: du, du, titre: "Acompte TVA", detail: "Montant fixé par l’Administration fédérale des contributions." });
+  }
+  $("#regle-tva").textContent = pas === 12 ? "Le décompte annuel est dû à fin février, après trois acomptes (un seul, le 30 août, avec les taux de la dette fiscale nette)." : "Le décompte et le paiement sont dus 60 jours après la fin de la période.";
   // Comptes annuels : approbation dans les six mois après la clôture
-  const c = +cloture.value; let an = a - 1; while (jour(an, c + 7, 1) - 1 < AUJ) an++;
+  const c = etat.cloture; let an = a - 1; while (jour(an, c + 7, 1) - 1 < AUJ) an++;
   const debut = jour(an - 1, c + 1, 1), fin = jour(an, c + 1, 1) - 1, du = jour(an, c + 7, 1) - 1;
-  l.push({ nom: "Comptes annuels", debut, fin, du, titre: "Comptes annuels à approuver", detail: `Exercice clos le ${longAn(fin)}, assemblée générale dans les six mois.` });
+  if (etat.forme === "societe") l.push({ nom: "Comptes annuels", debut, fin, du, titre: "Comptes annuels à approuver", detail: `Exercice clos le ${longAn(fin)}, assemblée générale dans les six mois.` });
   dates = l.sort((x, y) => x.du - y.du);
   const t0 = Math.max(AUJ - 100, Math.min(...l.map((e) => e.debut))), t1 = Math.max(...l.map((e) => e.du)), pc = (n) => ((Math.max(t0, n) - t0) / (t1 - t0) * 100).toFixed(2) + "%";
   const larg = (x, y) => ((y - Math.max(t0, x)) / (t1 - t0) * 100).toFixed(2) + "%";
-  $("#delais tbody").innerHTML = l.map((e) => { const x = lire(e.du); return `<tr><th scope="row">${e.nom}</th><td><div class="ligne" style="--a:${pc(AUJ)}">${e.fin > t0 ? `<span style="--g:${pc(e.debut)};--l:${larg(e.debut, e.fin)}"></span>` : ""}<span class="d" style="--g:${pc(e.fin)};--l:${larg(e.fin, e.du)}"></span></div></td><td>${premier(x.j)} ${MOIS[x.m]} ${x.a}</td><td>${reste(e.du)}</td></tr>`; }).join("");
+  $("#delais tbody").innerHTML = l.map((e) => { const x = lire(e.du); return `<tr><th scope="row">${e.nom}</th><td><div class="ligne" style="--a:${pc(AUJ)}">${e.debut === e.du ? `<span class="jalon" style="--g:${pc(e.du)}"></span>` : ""}${e.fin > t0 && e.debut < e.fin ? `<span style="--g:${pc(e.debut)};--l:${larg(e.debut, e.fin)}"></span>` : ""}${e.fin < e.du ? `<span class="d" style="--g:${pc(e.fin)};--l:${larg(e.fin, e.du)}"></span>` : ""}</div></td><td>${SEMAINE[x.s].slice(0, 3)}. ${premier(x.j)} ${COURT[x.m]} ${x.a}</td><td>${reste(e.du)}</td></tr>`; }).join("");
   $("#ics-etat").textContent = "";
 }
-methode.addEventListener("change", delais); cloture.addEventListener("change", delais);
 
-$("#ics").addEventListener("click", () => {
+/* ---------- Fichier d'agenda, fabriqué dans la page ---------- */
+// evs : { n, titre, detail } ; rappel en jours, à 8 h du matin
+function agenda(evs, rappel, fichier) {
   const f = (n) => { const d = lire(n); return `${d.a}${String(d.m + 1).padStart(2, "0")}${String(d.j).padStart(2, "0")}`; };
-  const txt = (t) => t.replace(/\u00a0/g, " ").replace(/([\\,;])/g, "\\$1");
+  const txt = (t) => t.replace(/\u00a0/g, " ").replace(/([\\,;])/g, "\\$1"), cle = (t) => t.normalize("NFD").replace(/[^a-z0-9]+/gi, "").toLowerCase();
   // La norme coupe les lignes à 75 octets
   const plie = (s) => { const o = new TextEncoder(); let r = "", l = 0; for (const c of s) { const k = o.encode(c).length; if (l + k > 73) { r += "\r\n "; l = 1; } r += c; l += k; } return r; };
-  const now = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
-  const v = dates.flatMap((e) => ["BEGIN:VEVENT", `UID:${f(e.du)}-${e.debut}@merivaux-fiduciaire.example`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${f(e.du)}`, `DTEND;VALUE=DATE:${f(e.du + 1)}`, `SUMMARY:${txt(e.titre)}`, `DESCRIPTION:${txt(e.detail + " Fichier de démonstration.")}`, "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${txt(e.titre)}`, "TRIGGER:-P14D", "END:VALARM", "END:VEVENT"]);
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Merivaux Fiduciaire//Demonstration//FR", "CALSCALE:GREGORIAN", ...v, "END:VCALENDAR", ""].map(plie).join("\r\n");
+  const now = new Date().toISOString().replace(/[-:]|\.\d+/g, ""), avant = rappel ? `-P${rappel - 1}DT16H` : "PT8H";
+  const v = evs.flatMap((e) => ["BEGIN:VEVENT", `UID:${f(e.n)}-${cle(e.titre)}@merivaux-fiduciaire.example`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${f(e.n)}`, `DTEND;VALUE=DATE:${f(e.n + 1)}`, `SUMMARY:${txt(e.titre)}`, `DESCRIPTION:${txt([e.detail, veille(e.n), "Fichier de démonstration."].filter(Boolean).join(" "))}`, "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${txt(e.titre)}`, `TRIGGER:${avant}`, "END:VALARM", "END:VEVENT"]);
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Merivaux Fiduciaire//Demonstration//FR", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Échéances Merivaux", ...v, "END:VCALENDAR", ""].map(plie).join("\r\n");
   const u = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })), lien = document.createElement("a");
-  lien.href = u; lien.download = "echeances-merivaux.ics"; lien.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+  lien.href = u; lien.download = fichier; lien.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+$("#ics").addEventListener("click", () => {
+  agenda(dates.map((e) => ({ n: e.du, titre: e.titre, detail: e.detail })), 14, "echeances-tva-merivaux.ics");
   $("#ics-etat").textContent = `${dates.length} dates enregistrées, avec un rappel deux semaines avant chacune.`;
+});
+
+/* ---------- Réglage du registre ---------- */
+const reglage = $("#reglage"), rAvs = $("#r-avs"), rTva = $("#r-tva"), rForme = $("#r-forme");
+function regler() {
+  etat.avs = +rAvs.value; etat.tva = +rTva.value; etat.forme = rForme.value;
+  if (etat.tva) methode.value = etat.tva;
+  delais(); rendre(); $("#ics-registre-etat").textContent = "";
+}
+[rAvs, rTva, rForme].forEach((s) => s.addEventListener("change", regler));
+methode.addEventListener("change", () => { rTva.value = methode.value; regler(); }); cloture.addEventListener("change", regler);
+reglage.addEventListener("submit", (e) => {
+  e.preventDefault(); const loi = $("#r-lignes").value === "loi", r = $("#r-rappel");
+  const l = echeances(AUJ, AUJ + 364).filter((x) => x.loi || !loi);
+  agenda(l.map((x) => ({ n: x.n, titre: x.libelle, detail: x.detail })), +r.value, "registre-merivaux.ics");
+  $("#ics-registre-etat").textContent = `${l.length} dates enregistrées, rappel ${r.selectedOptions[0].text}.`;
 });
 
 /* ---------- Montants : tout se calcule en centimes entiers ---------- */
@@ -304,4 +345,4 @@ menu.addEventListener("click", () => ouvrir(menu.getAttribute("aria-expanded") !
 nav.addEventListener("click", (e) => e.target.closest("a") && ouvrir(false));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("ouvert")) { ouvrir(false); menu.focus(); } });
 $$(".mois li")[lire(AUJ).m].classList.add("ici");
-rendre(); delais(); calculTva(); calculSalaire();
+regler(); calculTva(); calculSalaire();

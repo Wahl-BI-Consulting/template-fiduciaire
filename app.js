@@ -37,20 +37,20 @@ function echeances(debut, fin) {
   const d = lire(debut);
   for (let k = -1; k < 4; k++) {
     const t = lire(jour(d.a, d.m + k, 1)), { a, m } = t, prec = MOIS[(m + 11) % 12];
-    met(ouvreApres(jour(a, m, 5)), `Pièces ${de(prec)} à déposer`, "Vous", false, "Factures et relevés bancaires, en ligne ou à l’étude.");
-    met(jour(a, m, 10), `Cotisations AVS ${de(prec)}`, "Étude", true, "Paiement dû dans les dix jours qui suivent la fin du mois (art. 34 RAVS).");
-    met(ouvreApres(jour(a, m, 20)), `Rapport mensuel ${de(prec)}`, "Étude", false, "Résultat, trésorerie et factures ouvertes sur deux pages.");
-    met(ouvreAvant(jour(a, m, 25)), `Salaires ${de(MOIS[m])}`, "Étude", false, "Fiches envoyées et ordre de paiement prêt à signer.");
+    met(ouvreApres(jour(a, m, 5)), `Pièces ${de(prec)} à déposer`, "Vous", false, "Factures et relevés bancaires, en ligne ou à la fiduciaire.");
+    met(jour(a, m, 10), `Cotisations AVS ${de(prec)}`, "Bureau", true, "Paiement dû dans les dix jours qui suivent la fin du mois (art. 34 RAVS).");
+    met(ouvreApres(jour(a, m, 20)), `Rapport mensuel ${de(prec)}`, "Bureau", false, "Résultat, trésorerie et factures ouvertes sur deux pages.");
+    met(ouvreAvant(jour(a, m, 25)), `Salaires ${de(MOIS[m])}`, "Bureau", false, "Fiches envoyées et ordre de paiement prêt à signer.");
     if (m % 3 === 0) {
       const tr = (m / 3 + 3) % 4;
       met(ouvreApres(jour(a, m, 15)), "Point trimestriel", "À deux", false, "Une heure pour lire les chiffres du trimestre et décider de la suite.");
-      met(jour(a, m, 1) - 1 + 60, `TVA du ${NOMS_T[tr]} trimestre`, "Étude", true, "Décompte et paiement dans les 60 jours après la fin du trimestre (art. 71 et 86 LTVA).");
+      met(jour(a, m, 1) - 1 + 60, `TVA du ${NOMS_T[tr]} trimestre`, "Bureau", true, "Décompte et paiement dans les 60 jours après la fin du trimestre (art. 71 et 86 LTVA).");
     }
     if (m === 0) {
-      met(jour(a, 0, 30), "Décompte annuel AVS", "Étude", true, "Salaires de l’année annoncés à la caisse dans les 30 jours (art. 36 RAVS).");
-      met(ouvreAvant(jour(a, 0, 31)), `Certificats de salaire ${a - 1}`, "Étude", false, "Un certificat par personne employée dans l’année.");
+      met(jour(a, 0, 30), "Décompte annuel AVS", "Bureau", true, "Salaires de l’année annoncés à la caisse dans les 30 jours (art. 36 RAVS).");
+      met(ouvreAvant(jour(a, 0, 31)), `Certificats de salaire ${a - 1}`, "Bureau", false, "Un certificat par personne employée dans l’année.");
     }
-    if (m === 2) met(jour(a, 2, 15), "Déclaration d’impôt vaudoise", "Étude", true, "Délai ordinaire des personnes physiques. L’étude demande la prolongation si nécessaire.");
+    if (m === 2) met(jour(a, 2, 15), "Déclaration d’impôt vaudoise", "Bureau", true, "Délai ordinaire des personnes physiques. La fiduciaire demande la prolongation si nécessaire.");
     if (m === 5) met(jour(a, 5, 30), `Comptes ${a - 1} à approuver`, "Vous", true, "Assemblée générale dans les six mois après la clôture au 31 décembre (art. 699 CO).");
   }
   return l.sort((x, y) => x.n - y.n || y.loi - x.loi);

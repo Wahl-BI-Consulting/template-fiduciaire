@@ -201,7 +201,7 @@ function calculSalaire() {
     + l("AVS, AI et APG, employeur", A, avs, an.avs, "du") + l("Assurance-chômage, employeur", C, ac, an.ac, "du") + l("Coût pour l’entreprise", "", cout, coutAn, "somme grand");
   const parts = [netAn, an.avs + an.ac, an.avs + an.ac], q = (parts[1] / coutAn * 100).toFixed(1), pour = [(100 - 2 * q).toFixed(1), q, q];
   $$("#barre span").forEach((e, i) => { e.style.flexGrow = parts[i]; });
-  $("#parts").innerHTML = [["b-net", "net"], ["b-emp", "retenu à l’employé"], ["b-pat", "payé par l’employeur"]].map(([c, t], i) => `<span class="${c}">${pour[i].replace(".", ",")}${NB}% ${t}</span>`).join("");
+  $("#parts").innerHTML = "Du coût total : " + [["b-net", "net"], ["b-emp", "retenu à l’employé"], ["b-pat", "payé par l’employeur"]].map(([c, t], i) => `<span class="${c}">${pour[i].replace(".", ",")}${NB}% ${t}</span>`).join("");
   $("#paie-note").textContent = (an.brut > PLAFOND ? "L’assurance-chômage s’arrête à CHF\u00a0148’200 de salaire par an : le plafond est atteint ici. " : "") + (n === 13 ? "L’année comprend le 13e salaire. " : "") + "Chaque cotisation est arrondie à 5 centimes.";
 }
 brut.addEventListener("input", () => { const m = lireMontant(brut.value); if (m) glisse.value = m / 100; calculSalaire(); });

@@ -1,8 +1,18 @@
 # template-fiduciaire
 
-Site vitrine de **démonstration** — Merivaux Fiduciaire (entreprise fictive), secteur « fiduciaire ».
-Réalisé par **Wahl BI Consulting** — https://wahl-bi-consulting.ch
+Site de démonstration : Merivaux Fiduciaire, entreprise fictive de Nyon. Réalisé par [Wahl BI Consulting](https://wahl-bi-consulting.ch).
 
-- Une page, **statique**, **sans aucune photo** (100 % CSS/SVG, zéro risque de copyright).
-- Mentions légales neutres + disclaimer « démonstration fictive ».
-- Déploiement Vercel · sous-domaine cible : `fiduciaire.wahl-bi-consulting.ch`
+- Site statique sans construction ni dépendance : `index.html`, `style.css`, `app.js`, `mentions-legales.html`, `404.html`.
+- Publié par GitHub Pages sur `fiduciaire.wahl-bi-consulting.ch`.
+- Aucune requête externe, aucun cookie, rien n'est envoyé.
+
+## Ce que contient `app.js`
+
+- **Grand livre** : échéances des 60 prochains jours calculées depuis la date du jour, six doubles pages, règle à curseur.
+- **Échéancier TVA** : dates limites à 60 jours, comptes annuels à six mois, export `.ics`.
+- **TVA** dans les deux sens : 8,1 %, 2,6 % et 3,8 %.
+- **Coût d'un salaire** : AVS, AI, APG 5,3 % et assurance-chômage 1,1 % de chaque côté, plafond de CHF 148’200 par an (taux 2026, à revoir chaque année dans `AVS`, `AC` et `PLAFOND`).
+- **Rendez-vous** : dix prochains jours ouvrables, jours fériés vaudois exclus.
+
+Essai local : servir le dossier avec n'importe quel serveur statique (`npx serve .`).
+Police IBM Plex Sans, licence SIL OFL dans `polices/LICENCE.txt`.

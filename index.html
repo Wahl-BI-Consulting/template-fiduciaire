@@ -33,6 +33,7 @@
     <a href="#salaire">Coût d’un salaire</a>
     <a href="#prestations">Prestations</a>
     <a href="#annee">Année de mandat</a>
+    <a href="#bouclement">Bouclement</a>
     <a class="bouton" href="#rendez-vous">Fixer un rendez-vous</a>
   </nav>
 </header>
@@ -104,12 +105,12 @@
 
     <form class="reglage avec-js" id="reglage" novalidate>
       <h2>Régler le registre sur votre entreprise</h2>
-      <p><label for="r-avs">Cotisations AVS</label><select id="r-avs" aria-describedby="r-avs-aide"><option value="1">chaque mois</option><option value="3">chaque trimestre</option><option value="0">sans personnel</option></select></p>
-      <p><label for="r-tva">Décompte TVA</label><select id="r-tva"><option value="3">chaque trimestre</option><option value="6">chaque semestre</option><option value="12">une fois par an</option><option value="0">non assujettie</option></select></p>
-      <p><label for="r-forme">Forme</label><select id="r-forme"><option value="societe">SA ou Sàrl</option><option value="seul">en raison individuelle</option></select></p>
-      <p><label for="r-lignes">Dates à emporter</label><select id="r-lignes"><option value="tout">toutes les lignes</option><option value="loi">les échéances légales</option></select></p>
-      <p><label for="r-rappel">Rappel à 8 h</label><select id="r-rappel"><option value="0">le jour même</option><option value="2" selected>deux jours avant</option><option value="7">une semaine avant</option><option value="14">deux semaines avant</option></select></p>
-      <button class="bouton" id="ics-registre" type="submit">Emporter 12 mois dans l’agenda (.ics)</button>
+      <p><label for="r-avs">Cotisations AVS</label><select id="r-avs" aria-describedby="r-avs-aide"><option value="1">par mois</option><option value="3">par trimestre</option><option value="0">sans personnel</option></select></p>
+      <p><label for="r-tva">Décompte TVA</label><select id="r-tva"><option value="3">par trimestre</option><option value="6">par semestre</option><option value="12">par année</option><option value="0">non assujettie</option></select></p>
+      <p><label for="r-forme">Forme</label><select id="r-forme"><option value="societe">SA ou Sàrl</option><option value="seul">raison individuelle</option></select></p>
+      <p><label for="r-lignes">Dates à emporter</label><select id="r-lignes"><option value="tout">toutes</option><option value="loi">délais légaux</option></select></p>
+      <p><label for="r-rappel">Rappel à 8 h</label><select id="r-rappel"><option value="0">le jour même</option><option value="2" selected>2 jours avant</option><option value="7">1 semaine avant</option><option value="14">2 semaines avant</option></select></p>
+      <button class="bouton" id="ics-registre" type="submit">12 mois dans l’agenda (.ics)</button>
       <p class="aide" id="r-avs-aide">Les cotisations AVS se paient par trimestre jusqu’à CHF 200’000 de salaires par an, par mois au-delà.</p>
       <p class="aide" id="ics-registre-etat" role="status"></p>
     </form>
@@ -125,9 +126,9 @@
         <p>
           <label for="methode">Méthode</label>
           <select id="methode">
-            <option value="3">effective, décompte trimestriel</option>
-            <option value="6">taux de la dette fiscale nette, décompte semestriel</option>
-            <option value="12">décompte annuel avec acomptes, sur demande</option>
+            <option value="3">effective, par trimestre</option>
+            <option value="6">dette fiscale nette, par semestre</option>
+            <option value="12">décompte annuel, avec acomptes</option>
           </select>
         </p>
         <p>
@@ -273,18 +274,90 @@
   </div>
 </section>
 
+<section class="dossier" id="bouclement">
+  <h2>Les pièces à réunir pour le bouclement</h2>
+  <p>La liste suit la situation de l’entreprise. Chaque pièce trouvée se coche, et la feuille imprimée garde les coches.</p>
+  <form class="dossier-corps" id="form-dossier" novalidate>
+    <div class="situation avec-js">
+      <fieldset><legend>L’entreprise est</legend>
+        <label><input type="radio" name="forme" value="societe" checked> <span>une SA ou une Sàrl</span></label>
+        <label><input type="radio" name="forme" value="seul"> <span>en raison individuelle</span></label>
+      </fieldset>
+      <fieldset><legend>Elle a</legend>
+        <label><input type="checkbox" name="personnel" checked> <span>du personnel</span></label>
+        <label><input type="checkbox" name="stock" checked> <span>un stock</span></label>
+        <label><input type="checkbox" name="materiel" checked> <span>des machines ou des véhicules</span></label>
+        <label><input type="checkbox" name="emprunt"> <span>un emprunt ou un leasing</span></label>
+        <label><input type="checkbox" name="immeuble"> <span>un immeuble</span></label>
+        <label><input type="checkbox" name="tva" checked> <span>un numéro de TVA</span></label>
+      </fieldset>
+      <p class="champ"><label for="dossier-cloture">Clôture de l’exercice</label><select id="dossier-cloture"></select></p>
+    </div>
+    <div class="tiroir">
+      <div class="intercalaires">
+        <fieldset class="inter" style="--i:0">
+          <legend>Banque et caisse <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Relevés de tous les comptes <span class="au">à la date de clôture</span></span></label></li><li><label><input type="checkbox"> <span>Attestation de la banque : soldes, intérêts et frais</span></label></li><li><label><input type="checkbox"> <span>Caisse comptée <span class="au">à la date de clôture</span> et signée</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:1">
+          <legend>Clients et fournisseurs <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Factures de clients encore ouvertes, avec celles qui semblent perdues</span></label></li><li><label><input type="checkbox"> <span>Travaux livrés et pas encore facturés</span></label></li><li><label><input type="checkbox"> <span>Factures de fournisseurs reçues après la clôture pour l’exercice</span></label></li><li><label><input type="checkbox"> <span>Loyers, assurances et abonnements payés d’avance</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:2" data-si="personnel">
+          <legend>Personnel <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Décompte annuel des salaires remis à la caisse AVS</span></label></li><li><label><input type="checkbox"> <span>Décomptes LPP, LAA et perte de gain de l’exercice</span></label></li><li><label><input type="checkbox"> <span>Soldes de vacances et d’heures supplémentaires</span></label></li><li><label><input type="checkbox"> <span>Notes de frais pas encore remboursées</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:3" data-si="stock">
+          <legend>Stock <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Inventaire compté <span class="au">à la date de clôture</span>, au prix d’achat</span></label></li><li><label><input type="checkbox"> <span>Articles abîmés ou devenus invendables</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:4" data-si="materiel">
+          <legend>Machines et véhicules <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Factures des achats de l’exercice</span></label></li><li><label><input type="checkbox"> <span>Objets vendus, échangés ou mis au rebut</span></label></li><li><label><input type="checkbox"> <span>Usage privé des véhicules, en kilomètres</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:0" data-si="emprunt">
+          <legend>Emprunts et leasing <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Contrats signés pendant l’exercice</span></label></li><li><label><input type="checkbox"> <span>Solde de chaque prêt <span class="au">à la date de clôture</span> et intérêts payés</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:1" data-si="immeuble">
+          <legend>Immeuble <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Loyers encaissés, locataire par locataire</span></label></li><li><label><input type="checkbox"> <span>Factures d’entretien et de travaux</span></label></li><li><label><input type="checkbox"> <span>Police d’assurance du bâtiment</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:2" data-si="tva">
+          <legend>TVA <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Décomptes déposés pendant l’exercice</span></label></li><li><label><input type="checkbox"> <span>Factures d’importation et prestations achetées à l’étranger</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:3" data-si="societe">
+          <legend>Société <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Procès-verbal de la dernière assemblée</span></label></li><li><label><input type="checkbox"> <span>Avances et retraits des associés</span></label></li><li><label><input type="checkbox"> <span>Dividende décidé ou versé</span></label></li></ul>
+        </fieldset>
+        <fieldset class="inter" style="--i:4" data-si="seul">
+          <legend>Raison individuelle <span class="compte"></span></legend>
+          <ul><li><label><input type="checkbox"> <span>Apports et prélèvements privés</span></label></li><li><label><input type="checkbox"> <span>Part privée du téléphone, du logement et du véhicule</span></label></li><li><label><input type="checkbox"> <span>Attestations pour la déclaration : 3e pilier, assurances, comptes privés</span></label></li></ul>
+        </fieldset>
+      </div>
+      <div class="facade">
+        <output class="etiquette" id="avancement">Pièces à remettre à la fiduciaire dans les deux mois après la clôture.</output>
+        <span class="poignee" aria-hidden="true"></span>
+        <button class="bouton avec-js" type="submit">Imprimer la liste A4</button>
+      </div>
+    </div>
+  </form>
+</section>
+
 <section class="rdv" id="rendez-vous">
   <h2>Parler à la personne qui tiendra le dossier</h2>
   <form id="form-rdv" novalidate>
     <fieldset class="equipe">
       <legend>Sujet de l’entretien</legend>
-      <label><input type="radio" name="qui" value="C. Morlanche" data-sujet="Comptabilité et bouclement" checked> <span><b>C. Morlanche</b><i>Comptabilité et bouclement</i><small>Associée. Tient les comptes annuels et reçoit les nouveaux mandats.</small></span></label>
-      <label><input type="radio" name="qui" value="R. Fallardet" data-sujet="Impôts et TVA"> <span><b>R. Fallardet</b><i>Impôts et TVA</i><small>Dépose les décomptes, vérifie les taxations, répond aux contrôles.</small></span></label>
-      <label><input type="radio" name="qui" value="N. Bourquenaz" data-sujet="Salaires et assurances sociales"> <span><b>N. Bourquenaz</b><i>Salaires et assurances sociales</i><small>Établit les fiches et les annonces aux caisses.</small></span></label>
-      <label><input type="radio" name="qui" value="S. Vuillardet" data-sujet="Création d'entreprise et budget"> <span><b>S. Vuillardet</b><i>Création d’entreprise et budget</i><small>Compare les formes juridiques et suit la trésorerie de départ.</small></span></label>
+      <label><input type="radio" name="qui" value="C. Morlanche" data-sujet="Comptabilité et bouclement" data-apporter="les derniers comptes annuels et la dernière déclaration d’impôt" checked> <span><b>C. Morlanche</b><i>Comptabilité et bouclement</i><small>Associée. Tient les comptes annuels et reçoit les nouveaux mandats.</small></span></label>
+      <label><input type="radio" name="qui" value="R. Fallardet" data-sujet="Impôts et TVA" data-apporter="la dernière taxation et les deux derniers décomptes TVA"> <span><b>R. Fallardet</b><i>Impôts et TVA</i><small>Dépose les décomptes, vérifie les taxations, répond aux contrôles.</small></span></label>
+      <label><input type="radio" name="qui" value="N. Bourquenaz" data-sujet="Salaires et assurances sociales" data-apporter="la liste du personnel et les contrats LPP et LAA"> <span><b>N. Bourquenaz</b><i>Salaires et assurances sociales</i><small>Établit les fiches et les annonces aux caisses.</small></span></label>
+      <label><input type="radio" name="qui" value="S. Vuillardet" data-sujet="Création d’entreprise et budget" data-apporter="une page sur le projet et les montants prévus"> <span><b>S. Vuillardet</b><i>Création d’entreprise et budget</i><small>Compare les formes juridiques et suit la trésorerie de départ.</small></span></label>
     </fieldset>
     <div class="saisie avec-js">
-      <p>Premier entretien de 45 minutes, gratuit, à Nyon ou par téléphone.</p>
+      <p>Premier entretien de 45 minutes, gratuit, à Nyon ou par téléphone.</p>
+      <p class="apporter" id="apporter" aria-live="polite">À préparer : les derniers comptes annuels et la dernière déclaration d’impôt.</p>
       <div class="deux">
         <p class="champ"><label for="jour">Jour</label><select id="jour" name="jour"></select></p>
         <p class="champ"><label for="heure">Heure</label><select id="heure" name="heure"><option>8 h 30</option><option>10 h</option><option>11 h</option><option>14 h</option><option>15 h 30</option><option>16 h 30</option></select></p>

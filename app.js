@@ -64,7 +64,10 @@ function echeances(debut, fin) {
   return l.sort((x, y) => x.n - y.n || y.loi - x.loi);
 }
 // Un délai qui tombe un jour fermé : la date utile est le dernier jour ouvré avant
-const veille = (n) => ferme(n) ? `Dernier jour ouvré avant : ${long(ouvreAvant(n))}.` : "";
+const veille = (n) => {
+  if (!ferme(n)) return ""; const v = ouvreAvant(n), x = lire(v);
+  return `Dernier jour ouvré avant : ${x.m === lire(n).m ? `${SEMAINE[x.s]} ${premier(x.j)}` : long(v)}.`;
+};
 
 const livre = $("#livre"), gauche = $("#page-gauche"), droite = $("#page-droite"), curseur = $("#curseur"), lecture = $("#lecture"), regle = $("#regle"), stylo = $("#stylo"), affichage = $("#affichage");
 const LIGNES = 8, TOMES = 6; // six doubles pages : un an d'avance
@@ -156,7 +159,7 @@ function delais() {
     const m = [4, 7, 10][k % 3], an = a + Math.floor(k / 3), du = jour(an, m, 30); if (du < AUJ) continue; n++;
     l.push({ nom: `Acompte, ${COURT[m]}`, debut: du, fin: du, du, titre: "Acompte TVA", detail: "Montant fixé par l’Administration fédérale des contributions." });
   }
-  $("#regle-tva").textContent = pas === 12 ? "Le décompte annuel est dû à fin février, après trois acomptes (un seul, le 30 août, avec les taux de la dette fiscale nette)." : "Le décompte et le paiement sont dus 60 jours après la fin de la période.";
+  $("#regle-tva").textContent = pas === 12 ? "Le décompte annuel, accordé sur demande, est dû à fin février après trois acomptes (un seul, le 30 août, avec les taux de la dette fiscale nette)." : "Le décompte et le paiement sont dus 60 jours après la fin de la période.";
   // Comptes annuels : approbation dans les six mois après la clôture
   const c = etat.cloture; let an = a - 1; while (jour(an, c + 7, 1) - 1 < AUJ) an++;
   const debut = jour(an - 1, c + 1, 1), fin = jour(an, c + 1, 1) - 1, du = jour(an, c + 7, 1) - 1;
@@ -186,12 +189,53 @@ $("#ics").addEventListener("click", () => {
   $("#ics-etat").textContent = `${dates.length} dates enregistrées, avec un rappel deux semaines avant chacune.`;
 });
 
+/* ---------- Bouclement : les pièces à réunir ---------- */
+const situation = $("#form-dossier"), dClot = $("#dossier-cloture"), inters = $$(".inter", situation), avancement = $("#avancement");
+dClot.innerHTML = cloture.innerHTML;
+let exercice = {};
+function classer() {
+  // L'exercice en cours de bouclement : le premier dont le délai de deux mois n'est pas passé
+  let an = lire(AUJ).a - 1; const c = etat.cloture; while (jour(an, c + 3, 1) - 1 < AUJ) an++;
+  exercice = { fin: jour(an, c + 1, 1) - 1, remise: ouvreAvant(jour(an, c + 3, 1) - 1) };
+  const x = lire(exercice.fin), au = `au ${premier(x.j)}${NB}${MOIS[x.m]} ${x.a}`; $$(".au", situation).forEach((e) => { e.textContent = au; });
+  const e = situation.elements; let rang = 0;
+  for (const i of inters) {
+    const si = i.dataset.si; i.hidden = !!si && !(si === "societe" || si === "seul" ? e.forme.value === si : e[si].checked);
+    if (!i.hidden) i.style.setProperty("--i", rang++ % 5);
+  }
+  pointer();
+}
+const visibles = () => inters.filter((i) => !i.hidden);
+function pointer() {
+  let oui = 0, tout = 0;
+  for (const i of visibles()) { const c = $$("li input", i), n = c.filter((x) => x.checked).length; oui += n; tout += c.length; $(".compte", i).textContent = `${n}/${c.length}`; i.classList.toggle("complet", n === c.length); }
+  exercice.oui = oui; exercice.tout = tout;
+  avancement.innerHTML = `<b>${oui === tout ? "Dossier complet" : `${pluriel(oui, "pièce")} sur ${tout}`}</b> Exercice clos le ${premier(lire(exercice.fin).j)}${NB}${MOIS[lire(exercice.fin).m]} ${lire(exercice.fin).a}, à remettre d’ici au ${longAn(exercice.remise)}`;
+}
+situation.addEventListener("change", (e) => {
+  const c = e.target; if (c.closest(".inter")) return pointer();
+  if (c.name === "forme") rForme.value = c.value;
+  if (c.name === "personnel") rAvs.value = c.checked ? 1 : 0;
+  if (c.name === "tva") rTva.value = c.checked ? methode.value : 0;
+  if (c === dClot) cloture.value = c.value;
+  regler();
+});
+situation.addEventListener("submit", (e) => {
+  e.preventDefault(); const x = lire(exercice.fin), reste = exercice.tout - exercice.oui;
+  const carre = (o) => `<svg viewBox="0 0 12 12" aria-hidden="true"><rect x=".5" y=".5" width="11" height="11" fill="none" stroke="#000"/>${o ? '<path d="M2.5 6.2l2.6 2.8 4.6-6" fill="none" stroke="#0A5C3B" stroke-width="1.8"/>' : ""}</svg>`;
+  imprimer("Pièces à réunir pour le bouclement", `<p class="chapeau">Exercice clos le ${premier(x.j)}${NB}${MOIS[x.m]} ${x.a}. À remettre d’ici au ${longAn(exercice.remise)}. ${reste ? `Reste à réunir : ${pluriel(reste, "pièce")} sur ${exercice.tout}.` : "Le dossier est complet."}</p>
+    <p class="trous"><span>Entreprise :</span><span>Préparé par :</span></p>
+    <div class="liste">${visibles().map((i) => `<section><h2>${$("legend", i).firstChild.textContent.trim()}</h2><ul>${$$("li", i).map((l) => `<li>${carre($("input", l).checked)}<span>${esc($("span", l).textContent)}</span></li>`).join("")}</ul></section>`).join("")}</div>
+    <h2>Notes</h2><div class="notes"></div>`);
+});
+
 /* ---------- Réglage du registre ---------- */
 const reglage = $("#reglage"), rAvs = $("#r-avs"), rTva = $("#r-tva"), rForme = $("#r-forme");
 function regler() {
   etat.avs = +rAvs.value; etat.tva = +rTva.value; etat.forme = rForme.value;
   if (etat.tva) methode.value = etat.tva;
-  delais(); rendre(); $("#ics-registre-etat").textContent = "";
+  situation.elements.forme.value = etat.forme; situation.elements.personnel.checked = etat.avs > 0; situation.elements.tva.checked = etat.tva > 0;
+  delais(); dClot.value = etat.cloture; classer(); rendre(); $("#ics-registre-etat").textContent = "";
 }
 [rAvs, rTva, rForme].forEach((s) => s.addEventListener("change", regler));
 methode.addEventListener("change", () => { rTva.value = methode.value; regler(); }); cloture.addEventListener("change", regler);
@@ -335,8 +379,10 @@ formRdv.addEventListener("submit", (e) => {
   const a = erreur(nom, nom.value.trim().length > 1 ? "" : "Indiquez un nom pour préparer l’entretien."), b = erreur(mail, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Indiquez une adresse complète, par exemple nom@entreprise.ch.");
   if (!a || !b) { $("#recap").textContent = ""; (a ? mail : nom).focus(); return; }
   const q = $("[name=qui]:checked", formRdv);
-  $("#recap").innerHTML = `<p><b>Rendez-vous avec ${q.value}</b><br>${q.dataset.sujet}</p><p>${longAn(+jours.value)}, ${$("#heure").value}, 45${NB}minutes</p><p>${esc(nom.value.trim())}, ${esc(v)}</p><p><b>Démonstration : rien n’est envoyé.</b></p>`; $("#recap").focus();
+  $("#recap").innerHTML = `<p><b>Rendez-vous avec ${q.value}</b><br>${q.dataset.sujet}</p><p>${longAn(+jours.value)}, ${$("#heure").value}, 45${NB}minutes<br>À préparer : ${q.dataset.apporter}</p><p>${esc(nom.value.trim())}, ${esc(v)}</p><p><b>Démonstration : rien n’est envoyé.</b></p>`; $("#recap").focus();
 });
+const conseil = () => { $("#apporter").textContent = `À préparer : ${$("[name=qui]:checked", formRdv).dataset.apporter}.`; };
+$$("[name=qui]", formRdv).forEach((r) => r.addEventListener("change", conseil)); conseil();
 $$("#nom, #courriel").forEach((c) => c.addEventListener("input", () => c.hasAttribute("aria-invalid") && erreur(c, "")));
 
 /* ---------- Menu et mise en route ---------- */

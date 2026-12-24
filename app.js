@@ -183,32 +183,108 @@ function calculTva() {
 }
 formTaux.addEventListener("input", calculTva); formTaux.addEventListener("submit", (e) => e.preventDefault());
 
-/* ---------- Coût d'un salaire, taux 2026 ---------- */
-const AVS = 53, AC = 11, PLAFOND = 14820000; // pour mille, et centimes par an
-const formSal = $("#form-salaire"), brut = $("#brut"), glisse = $("#brut-glisse");
-function calculSalaire() {
-  const m = lireMontant(brut.value), ok = m >= 50000 && m <= 10000000;
-  if (!erreur(brut, ok ? "" : "Indiquez un salaire mensuel entre 500 et 100’000 francs.")) {
-    $("#paie tbody").innerHTML = '<tr><th scope="row" colspan="4">En attente d’un salaire</th></tr>'; $("#parts").textContent = $("#paie-note").textContent = ""; $("#barre").hidden = true; return;
+/* ---------- Feuille A4 : seule imprimée quand la classe « imprime » est posée ---------- */
+const feuille = $("#feuille"), racine = document.documentElement;
+function imprimer(titre, corps) {
+  feuille.innerHTML = `<header><p><b>Merivaux Fiduciaire</b><br>Avenue de la Gare 00, 1260 Nyon</p><p>+41 22 000 00 00<br>Feuille du ${lire(AUJ).j === 1 ? "1er" : lire(AUJ).j} ${MOIS[lire(AUJ).m]} ${lire(AUJ).a}</p></header><h1>${titre}</h1>${corps}<footer>Document de démonstration, entreprise fictive. Site réalisé par Wahl BI Consulting.</footer>`;
+  feuille.hidden = false; racine.classList.add("imprime"); print();
+}
+addEventListener("afterprint", () => { racine.classList.remove("imprime"); feuille.hidden = true; });
+
+/* ---------- Coût d'un salaire ---------- */
+// Taux au 1er janvier 2026, pour mille ; plafond annuel en centimes (chômage et LAA). À revoir chaque année, avec la légende du tableau.
+const AVS = 53, AC = 11, PLAFOND = 14820000;
+// Ce que l'entreprise lit sur ses propres contrats : aucune valeur proposée d'office
+const CONTRATS = [
+  { cle: "lpp", nom: "LPP", long: "prévoyance professionnelle (LPP)", deux: true },
+  { cle: "laa", nom: "Accidents (LAA)", long: "assurance-accidents (LAA)", deux: true },
+  { cle: "ijm", nom: "Perte de gain maladie", long: "perte de gain maladie", deux: true },
+  { cle: "af", nom: "Allocations familiales", long: "allocations familiales" },
+  { cle: "adm", nom: "Frais de la caisse AVS", long: "frais de la caisse AVS" }];
+const formSal = $("#form-salaire"), brut = $("#brut"), glisse = $("#brut-glisse"), lignesPaie = $("#paie tbody"), exclus = $("#exclus");
+const champs = $$(".contrats input", formSal), virgule = (x) => String(x).replace(".", ",");
+let paie = null; // dernier calcul valable, repris par la feuille A4
+
+function lireContrats() {
+  const v = {}; let faux = null;
+  for (const c of champs) {
+    const s = c.value.replace(/[\s\u00a0\u202f'’%]/g, "").replace(",", "."), max = c.name.startsWith("lpp") ? 10000 : 20, x = parseFloat(s);
+    const ok = !s || /^\d{1,5}(\.\d{1,4})?$/.test(s) && x <= max;
+    ok ? c.removeAttribute("aria-invalid") : c.setAttribute("aria-invalid", "true"); if (!ok) faux ||= c;
+    v[c.name] = s && ok ? x : null;
   }
-  $("#barre").hidden = false;
-  const n = +formSal.elements.mois.value, base = Math.min(m, PLAFOND / 12), base13 = n === 13 ? Math.min(m, PLAFOND - 12 * base) : 0;
-  const avs = cinq(m * AVS / 1000), ac = cinq(base * AC / 1000), an = { brut: m * n, avs: avs * n, ac: ac * 12 + cinq(base13 * AC / 1000) };
-  const net = m - avs - ac, netAn = an.brut - an.avs - an.ac, cout = m + avs + ac, coutAn = an.brut + an.avs + an.ac;
+  const p = $("#contrats-erreur"); p.hidden = !faux;
+  p.textContent = !faux ? "" : faux.name.startsWith("lpp") ? "LPP : indiquez un montant par mois entre 0 et 10’000 francs." : "Indiquez un taux entre 0 et 20 %, par exemple 1,25.";
+  return v;
+}
+// Rend toutes les lignes en centimes : [nom, taux, mois, année]
+function coutSalaire(m, n, v) {
+  const base = Math.min(m, PLAFOND / 12), base13 = n === 13 ? Math.min(m, PLAFOND - 12 * base) : 0, treize = n === 13 ? m : 0;
+  const plafonne = (p) => [cinq(base * p / 100), 12 * cinq(base * p / 100) + cinq(base13 * p / 100)];
+  const plein = (p) => [cinq(m * p / 100), 12 * cinq(m * p / 100) + cinq(treize * p / 100)];
+  const avs = plein(AVS / 10), ac = plafonne(AC / 10), pc = (x) => `${virgule(x)}${NB}%`;
+  const cote = (c) => {
+    const l = [["AVS, AI et APG", pc(AVS / 10), ...avs], ["Assurance-chômage", pc(AC / 10), ...ac]];
+    for (const { cle, nom } of CONTRATS) {
+      const x = v[`${cle}-${c}`]; if (x == null) continue;
+      if (cle === "lpp") l.push([nom, "contrat", Math.round(x * 100), Math.round(x * 100) * 12]);
+      else if (cle === "adm") { const f = cinq(2 * avs[0] * x / 100), f13 = n === 13 ? f : 0; l.push([nom, pc(x), f, 12 * f + f13]); }
+      else l.push([nom, pc(x), ...(cle === "laa" ? plafonne(x) : plein(x))]);
+    }
+    return l;
+  };
+  const employe = cote("e"), patron = cote("p"), som = (l, i) => l.reduce((s, x) => s + x[i], 0);
+  return { m, n, employe, patron, brutAn: m * n, net: m - som(employe, 2), netAn: m * n - som(employe, 3), cout: m + som(patron, 2), coutAn: m * n + som(patron, 3), retenu: som(employe, 3), ajoute: som(patron, 3),
+    manque: CONTRATS.flatMap(({ cle, long, deux }) => { const e = !deux || v[cle + "-e"] != null, p = v[cle + "-p"] != null; return e && p ? [] : !p && (!deux || !e) ? [long] : [`${long} côté ${p ? "employé" : "entreprise"}`]; }) };
+}
+function lignesSalaire(r) {
   const l = (nom, taux, x, y, c = "") => `<tr class="${c}"><th scope="row">${nom}</th><td>${taux}</td><td>${francs(x)}</td><td>${francs(y)}</td></tr>`;
-  const A = `5,3${NB}%`, C = `1,1${NB}%`;
-  $("#paie tbody").innerHTML = l("Salaire brut", "", m, an.brut) + l("AVS, AI et APG, employé", A, -avs, -an.avs, "du") + l("Assurance-chômage, employé", C, -ac, -an.ac, "du") + l("Net avant impôt", "", net, netAn, "somme")
-    + l("AVS, AI et APG, employeur", A, avs, an.avs, "du") + l("Assurance-chômage, employeur", C, ac, an.ac, "du") + l("Coût pour l’entreprise", "", cout, coutAn, "somme grand");
-  const parts = [netAn, an.avs + an.ac, an.avs + an.ac], q = (parts[1] / coutAn * 100).toFixed(1), pour = [(100 - 2 * q).toFixed(1), q, q];
-  $$("#barre span").forEach((e, i) => { e.style.flexGrow = parts[i]; });
-  $("#parts").innerHTML = "Du coût total : " + [["b-net", "net"], ["b-emp", "retenu à l’employé"], ["b-pat", "payé par l’employeur"]].map(([c, t], i) => `<span class="${c}">${pour[i].replace(".", ",")}${NB}% ${t}</span>`).join("");
-  $("#paie-note").textContent = (an.brut > PLAFOND ? "L’assurance-chômage s’arrête à CHF\u00a0148’200 de salaire par an : le plafond est atteint ici. " : "") + (n === 13 ? "L’année comprend le 13e salaire. " : "") + "Chaque cotisation est arrondie à 5 centimes.";
+  return l("Salaire brut", "", r.m, r.brutAn) + r.employe.map(([a, t, x, y]) => l(a + ", employé", t, -x, -y, "du")).join("") + l("Net avant impôt", "", r.net, r.netAn, "somme")
+    + r.patron.map(([a, t, x, y]) => l(a + (/^Frais/.test(a) ? "" : ", entreprise"), t, x, y, "du")).join("") + l("Coût pour l’entreprise", "", r.cout, r.coutAn, "somme grand");
+}
+const partsSalaire = (r) => { const a = +(r.retenu / r.coutAn * 100).toFixed(1), b = +(r.ajoute / r.coutAn * 100).toFixed(1); return [["b-net", "net", r.netAn, 100 - a - b], ["b-emp", "retenu à l’employé", r.retenu, a], ["b-pat", "ajouté par l’entreprise", r.ajoute, b]]; };
+const pourCent = (x) => virgule(x.toFixed(1)) + NB + "%";
+const pourCentFrancs = (r) => `Pour CHF${NB}100.– nets, l’entreprise dépense CHF${NB}${francs(Math.round(r.coutAn / r.netAn * 10000))}.`;
+const enListe = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l.at(-1) : l[0];
+
+function calculSalaire() {
+  const m = lireMontant(brut.value), ok = m >= 50000 && m <= 10000000, v = lireContrats();
+  const juste = erreur(brut, ok ? "" : "Indiquez un salaire mensuel entre 500 et 100’000 francs."), r = juste && coutSalaire(m, +formSal.elements.mois.value, v);
+  paie = r && r.net > 0 ? r : null; $("#barre").hidden = !paie; $("#form-feuille button").disabled = !paie;
+  if (!paie) {
+    lignesPaie.innerHTML = `<tr><th scope="row" colspan="4">${r ? "Les retenues dépassent le salaire brut : vérifiez les parts de l’employé." : "En attente d’un salaire"}</th></tr>`; $("#parts").textContent = $("#paie-note").textContent = ""; return;
+  }
+  lignesPaie.innerHTML = lignesSalaire(r);
+  const parts = partsSalaire(r); $$("#barre span").forEach((e, i) => { e.style.flexGrow = parts[i][2]; });
+  $("#parts").innerHTML = parts.map(([c, t, , p]) => `<span class="${c}"><b>${pourCent(p)}</b> ${t}</span>`).join("");
+  $("#paie-note").textContent = notesSalaire(r, v).join(" ");
+  exclus.textContent = r.manque.length ? `Pas encore compté : ${enListe(r.manque)}. Le coût réel est donc plus élevé.` : "Les postes habituels d’une fiche de salaire sont tous comptés.";
+}
+function notesSalaire(r, v) {
+  return [pourCentFrancs(r), r.brutAn > PLAFOND && `L’assurance-chômage${v["laa-e"] != null || v["laa-p"] != null ? " et la LAA s’arrêtent" : " s’arrête"} à CHF${NB}148’200 de salaire par an : le plafond est atteint ici.`, r.n === 13 && "L’année comprend le 13e salaire.",
+    v["lpp-e"] != null && v["lpp-p"] != null && v["lpp-p"] < v["lpp-e"] && "Sur l’ensemble du personnel, l’entreprise paie au moins autant de cotisations LPP que les employés (art. 66 LPP).", "Chaque cotisation est arrondie à 5 centimes."].filter(Boolean);
 }
 brut.addEventListener("input", () => { const m = lireMontant(brut.value); if (m) glisse.value = m / 100; calculSalaire(); });
-glisse.addEventListener("input", () => { brut.value = francs(glisse.value * 100).slice(0, -3); calculSalaire(); });
-glisse.addEventListener("input", () => glisse.setAttribute("aria-valuetext", `${brut.value} francs`));
+glisse.addEventListener("input", () => { brut.value = francs(glisse.value * 100).slice(0, -3); glisse.setAttribute("aria-valuetext", `${brut.value} francs`); calculSalaire(); });
 brut.addEventListener("blur", () => { const m = lireMontant(brut.value); if (m) brut.value = francs(m).replace(/\.00$/, ""); });
+champs.forEach((c) => c.addEventListener("input", calculSalaire));
 $$("[name=mois]", formSal).forEach((r) => r.addEventListener("change", calculSalaire)); formSal.addEventListener("submit", (e) => e.preventDefault());
+if (etroit.matches) $("#contrats").open = false;
+
+$("#form-feuille").addEventListener("submit", (e) => {
+  e.preventDefault(); if (!paie) return;
+  const r = paie, v = lireContrats(), f = esc($("#fonction").value.trim()), parts = partsSalaire(r); let x = 0;
+  const gris = ["#0A5C3B", "#CFE2D7", "#14211B"], barre = parts.map(([, , y], i) => { const w = y / r.coutAn * 1000, s = `<rect x="${x}" width="${w}" height="46" fill="${gris[i]}"/>`; x += w; return s; }).join("");
+  imprimer(f ? `Coût d’un engagement : ${f}` : "Coût d’un engagement",
+    `<p class="chapeau">Salaire brut de CHF${NB}${francs(r.m)} par mois, versé en ${r.n}${NB}mois.</p>
+    <dl class="chiffres"><div><dt>Coût par année</dt><dd>${francs(r.coutAn)}</dd></div><div><dt>Coût d’un mois ordinaire</dt><dd>${francs(r.cout)}</dd></div><div><dt>Net versé, mois ordinaire</dt><dd>${francs(r.net)}</dd></div></dl>
+    <svg viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true">${barre}</svg>
+    <p class="parts">${parts.map(([, t, , p], i) => `<span><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="${gris[i]}"/></svg>${pourCent(p)} ${t}</span>`).join("")}</p>
+    <table><thead><tr><th scope="col">Poste, en francs</th><th scope="col">Taux</th><th scope="col">Mois ordinaire</th><th scope="col">Année</th></tr></thead><tbody>${lignesSalaire(r)}</tbody></table>
+    <p class="petit">${notesSalaire(r, v).join(" ")} AVS, AI, APG et chômage : taux au 1er janvier 2026.${CONTRATS.some(({ cle }) => v[cle + "-p"] != null || v[cle + "-e"] != null) ? " Les autres taux et montants ont été saisis d’après les contrats de l’entreprise." : ""}</p>
+    ${r.manque.length ? `<h2>Reste à chiffrer</h2><ul class="lignes">${r.manque.map((t) => `<li><span>${t[0].toUpperCase() + t.slice(1)}</span><span>CHF par an</span></li>`).join("")}</ul>` : ""}
+    <h2>Notes</h2><div class="notes"></div>`);
+});
 
 /* ---------- Rendez-vous ---------- */
 const formRdv = $("#form-rdv"), jours = $("#jour");

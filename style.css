@@ -171,11 +171,20 @@ input[type=radio]:checked{border:7px solid var(--vert)}
 .salaire input[type=range]::-moz-range-thumb{width:20px;height:36px;border:0;border-radius:3px;background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.4)}
 .salaire fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;margin-top:10px}.salaire legend{float:left;margin:0 4px 0 0}
 .salaire input[type=radio]{border-color:#fff;background:transparent}.salaire input[type=radio]:checked{background:var(--vert);border-color:#fff}
-.exclus{margin-top:28px;font-size:16px;max-width:52ch;color:#E2F1E9}
+.contrats{margin-top:22px;border-top:1px solid #5E9C7F}
+.contrats summary{display:flex;align-items:center;gap:12px;min-height:52px;font-weight:600;font-size:18px;cursor:pointer;list-style:none}.contrats summary::-webkit-details-marker{display:none}
+.contrats summary::after{content:"";flex:none;width:10px;height:10px;margin:-6px 4px 0 auto;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.contrats[open] summary::after{transform:rotate(225deg);margin-top:6px}
+.contrats p{font-size:16px;color:#E2F1E9;max-width:52ch;margin-bottom:10px}
+.contrats th{font-weight:600;font-size:16px;line-height:1.25;padding:5px 12px 5px 0}.contrats thead th{font-size:15px;padding:0 0 4px}
+.contrats small{display:block;font-weight:400;font-size:15px;color:#E2F1E9}
+.contrats td{width:112px;padding:5px 0 5px 10px}.contrats thead th+th{padding-left:10px}.contrats thead th{text-align:right}
+.contrats input{min-height:44px;text-align:right;font-weight:600;border-color:#fff;color:var(--encre)}
+.contrats .erreur{color:#fff;margin-top:10px}
+.exclus{margin-top:22px;font-size:16px;max-width:52ch;color:#E2F1E9}
 .fiche{background:#fff;color:var(--encre);padding:34px 36px 30px;border-radius:2px;box-shadow:0 2px 3px rgba(0,20,12,.4),0 30px 50px -14px rgba(0,20,12,.55)}
 .barre{display:flex;height:64px;margin-bottom:12px;filter:drop-shadow(0 6px 6px rgba(8,30,20,.25))}
 .barre span{min-width:0;transition:flex-grow .35s cubic-bezier(.2,.8,.3,1);flex:1 1 0;background:linear-gradient(#2F9267,#0A5C3B 60%,#074A2F)}
-.parts{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:26px;font-size:16px}.parts span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:2px;background:var(--vert);vertical-align:-1px}
+.parts{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:26px;font-size:16px;font-stretch:90%}.parts span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:2px;background:var(--vert);vertical-align:-1px}
 .parts .b-emp::before{background:#CFE2D7;box-shadow:inset 0 0 0 1px #6E8478}.parts .b-pat::before{background:var(--encre)}
 .barre .b-net{border-radius:3px 0 0 3px}
 .barre .b-emp{background:linear-gradient(#EFF6F2,#CFE2D7);}.barre .b-pat{background:linear-gradient(#46564E,#14211B);border-radius:0 3px 3px 0}
@@ -188,6 +197,9 @@ input[type=radio]:checked{border:7px solid var(--vert)}
 .fiche .somme th,.fiche .somme td{padding-bottom:18px}
 .fiche .somme.grand td,.fiche .somme.grand th{font-size:20px}
 .note{font-size:15px;color:var(--gris);margin-top:16px}
+.emporter{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end;margin-top:22px;padding-top:22px;border-top:1px solid var(--filet)}.emporter .champ{flex:1 1 220px}
+.salaire .fiche :focus-visible{outline-color:var(--vert)}
+.bouton:disabled{background:#DCE6E0;color:#4B5D53;cursor:not-allowed}
 
 /* Prestations */
 .prestations{padding:104px var(--cote) 96px}
@@ -295,5 +307,29 @@ input[type=radio]:checked{border:7px solid var(--vert)}
   .lecture{padding:12px 16px 14px;min-height:96px}
   .deux{grid-template-columns:1fr}.equipe b{font-size:30px}
   .bouton{font-size:16px}.fiche table{font-size:15px}.fiche th,.fiche td{padding-left:6px}.fiche .somme.grand td,.fiche .somme.grand th{font-size:16px}
+}
+/* Feuille A4 : le site s'efface, il ne reste que le document */
+@page{size:A4 portrait;margin:15mm 17mm 13mm}
+@media print{
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  html.imprime body>:not(.feuille){display:none!important}
+  html:not(.imprime) :is(.tete nav,.menu,.regle,.corne,.signet,.emporter,.agenda,.saisie,.evitement){display:none!important}
+  section{break-inside:auto}tr,li{break-inside:avoid}
+  .feuille:not([hidden]){display:flex;flex-direction:column;height:267mm;overflow:hidden;font-size:10.5pt;line-height:1.4;color:#000}.feuille>*{flex:none}
+  .feuille header,.feuille footer{display:flex;justify-content:space-between;font-size:9pt;line-height:1.4}.feuille header p+p{text-align:right}
+  .feuille header b{font-size:13pt;color:var(--vert)}
+  .feuille header{padding-bottom:3mm;border-bottom:.5mm solid var(--vert)}
+  .feuille h1{font-size:23pt;line-height:1.1;margin:8mm 0 0;letter-spacing:-.01em;text-wrap:balance}
+  .feuille h2{font-size:12.5pt;letter-spacing:0;margin:6mm 0 1.5mm}
+  .feuille .chapeau{font-size:12pt;margin-top:2mm}
+  .feuille .petit{font-size:8.8pt;line-height:1.4;margin-top:3mm}
+  .feuille footer{margin-top:auto;padding-top:2mm;border-top:.2mm solid #7E9689;font-size:8.5pt}
+  .chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin:6mm 0 5mm}.chiffres dt{font-size:9.5pt}.chiffres dd{margin:0;font-size:19pt;font-weight:600;font-stretch:86%;line-height:1.2}
+  .feuille>svg{display:block;width:100%;height:9mm}
+  .feuille .parts{margin:2mm 0 5mm;font-size:9.5pt}.feuille .parts span::before{display:none}.feuille .parts svg{width:3mm;height:3mm;margin-right:1.5mm;vertical-align:-.3mm}
+  .feuille table{font-size:10pt}.feuille :is(th,td){padding:1.25mm 0;text-align:right;font-weight:400;border-bottom:.2mm solid #B9CCC1}.feuille :is(th,td):first-child{text-align:left}
+  .feuille thead th{font-weight:600;border-bottom:.4mm solid var(--vert);color:var(--vert)}.feuille .somme :is(th,td){font-weight:700;border-top:.35mm solid #000}.feuille .grand :is(th,td){font-size:12pt}
+  .lignes li{display:flex;justify-content:space-between;padding:1.7mm 0 .8mm;border-bottom:.2mm dotted #000}.lignes li span+span{width:46mm;font-size:9pt}
+  .feuille .notes{flex:1 1 0;min-height:0;margin-bottom:5mm;background:repeating-linear-gradient(transparent 0 8.4mm,#9DB3A7 8.4mm 8.6mm)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

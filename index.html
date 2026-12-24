@@ -167,19 +167,47 @@
           <label><input type="radio" name="mois" value="12"> <span>12 mois</span></label>
           <label><input type="radio" name="mois" value="13" checked> <span>13 mois</span></label>
         </fieldset>
+        <details class="contrats" id="contrats" open>
+          <summary>Ajouter les chiffres de vos contrats</summary>
+          <p>Ces parts changent d’une entreprise à l’autre. Elles figurent sur les polices d’assurance et sur le décompte de la caisse de pension.</p>
+          <table>
+            <thead><tr><td></td><th scope="col">Employé</th><th scope="col">Entreprise</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">LPP <small>francs par mois</small></th>
+                <td><input type="text" inputmode="decimal" autocomplete="off" name="lpp-e" aria-label="LPP, part de l’employé, en francs par mois" aria-describedby="contrats-erreur"></td>
+                <td><input type="text" inputmode="decimal" autocomplete="off" name="lpp-p" aria-label="LPP, part de l’entreprise, en francs par mois" aria-describedby="contrats-erreur"></td></tr>
+              <tr><th scope="row">Accidents (LAA) <small>% du salaire</small></th>
+                <td><input type="text" inputmode="decimal" autocomplete="off" name="laa-e" aria-label="Accidents non professionnels, part de l’employé, en pour cent du salaire" aria-describedby="contrats-erreur"></td>
+                <td><input type="text" inputmode="decimal" autocomplete="off" name="laa-p" aria-label="Accidents professionnels, part de l’entreprise, en pour cent du salaire" aria-describedby="contrats-erreur"></td></tr>
+              <tr><th scope="row">Perte de gain maladie <small>% du salaire</small></th>
+                <td><input type="text" inputmode="decimal" autocomplete="off" name="ijm-e" aria-label="Perte de gain maladie, part de l’employé, en pour cent du salaire" aria-describedby="contrats-erreur"></td>
+                <td><input type="text" inputmode="decimal" autocomplete="off" name="ijm-p" aria-label="Perte de gain maladie, part de l’entreprise, en pour cent du salaire" aria-describedby="contrats-erreur"></td></tr>
+              <tr><th scope="row">Allocations familiales <small>% du salaire</small></th><td></td>
+                <td><input type="text" inputmode="decimal" autocomplete="off" name="af-p" aria-label="Allocations familiales, part de l’entreprise, en pour cent du salaire" aria-describedby="contrats-erreur"></td></tr>
+              <tr><th scope="row">Frais de la caisse AVS <small>% des cotisations AVS, AI et APG</small></th><td></td>
+                <td><input type="text" inputmode="decimal" autocomplete="off" name="adm-p" aria-label="Frais d’administration de la caisse AVS, en pour cent des cotisations" aria-describedby="contrats-erreur"></td></tr>
+            </tbody>
+          </table>
+          <p class="erreur" id="contrats-erreur" hidden></p>
+        </details>
       </form>
-      <p class="exclus">Non compté, car propre à chaque entreprise ou à chaque caisse : prévoyance professionnelle (LPP), assurance-accidents (LAA), indemnités journalières en cas de maladie, allocations familiales, frais d’administration. Le coût réel est donc plus élevé.</p>
+      <p class="exclus" id="exclus">Non compté, car propre à chaque entreprise ou à chaque caisse : prévoyance professionnelle (LPP), assurance-accidents (LAA), perte de gain maladie, allocations familiales, frais de la caisse AVS. Le coût réel est donc plus élevé.</p>
       <noscript><p>Le calcul demande JavaScript. Taux 2026 : AVS, AI et APG 5,3 % de chaque côté, assurance-chômage 1,1 % de chaque côté jusqu’à CHF 148’200 par an. La fiduciaire chiffre un salaire au +41 22 000 00 00.</p></noscript>
     </div>
     <div class="fiche avec-js">
       <div class="barre" id="barre" aria-hidden="true"><span class="b-net"></span><span class="b-emp"></span><span class="b-pat"></span></div>
       <p class="parts" id="parts"></p>
       <table id="paie" aria-live="polite">
-        <caption>Décompte illustratif, taux 2026</caption>
+        <caption>Décompte illustratif, taux au 1er janvier 2026</caption>
         <thead><tr><th scope="col">Poste</th><th scope="col">Taux</th><th scope="col">Mois ordinaire</th><th scope="col">Année</th></tr></thead>
         <tbody></tbody>
       </table>
       <p class="note" id="paie-note"></p>
+      <form class="emporter" id="form-feuille" novalidate>
+        <p class="champ"><label for="fonction">Fonction, pour l’en-tête (facultatif)</label>
+          <input id="fonction" type="text" maxlength="60" autocomplete="off"></p>
+        <button class="bouton" type="submit">Imprimer la feuille A4</button>
+      </form>
     </div>
   </div>
 </section>
@@ -261,6 +289,8 @@
   </form>
 </section>
 </main>
+
+<article class="feuille" id="feuille" hidden></article>
 
 <footer class="pied">
   <p><b>Merivaux Fiduciaire</b>, Nyon et arc lémanique</p>

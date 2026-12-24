@@ -11,7 +11,7 @@ Site de démonstration : Merivaux Fiduciaire, entreprise fictive de Nyon. Réali
 - **Grand livre** : échéances des 60 prochains jours calculées depuis la date du jour, six doubles pages, règle à curseur.
 - **Échéancier TVA** : dates limites à 60 jours, comptes annuels à six mois, export `.ics`.
 - **TVA** dans les deux sens : 8,1 %, 2,6 % et 3,8 %.
-- **Coût d'un salaire** : AVS, AI, APG 5,3 % et assurance-chômage 1,1 % de chaque côté, plafond de CHF 148’200 par an (taux 2026, à revoir chaque année dans `AVS`, `AC` et `PLAFOND`).
+- **Coût d'un salaire** : AVS, AI, APG 5,3 % et assurance-chômage 1,1 % de chaque côté, plafond de CHF 148’200 par an (taux au 1er janvier 2026, à revoir chaque année dans `AVS`, `AC`, `PLAFOND` et dans la légende du tableau). LPP, LAA, perte de gain, allocations et frais de caisse se saisissent d'après les contrats, sans valeur proposée. Feuille A4 à imprimer.
 - **Rendez-vous** : dix prochains jours ouvrables, jours fériés vaudois exclus.
 
 Essai local : servir le dossier avec n'importe quel serveur statique (`npx serve .`).

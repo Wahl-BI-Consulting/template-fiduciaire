@@ -244,7 +244,8 @@ input[type=radio]:checked{border:7px solid var(--vert)}
 .simple .bouton{margin-top:28px}
 
 @media (min-width:1800px){.page{font-size:18px}.folio{font-size:20px}.page tr>:first-child{width:132px!important}.page th:nth-child(3){width:84px}.page th:nth-child(4){width:90px}.page th:nth-child(5){width:62px}}
-@media (min-width:1181px) and (max-width:1400px){.page td,.page th{font-size:.93em;padding-inline:6px 4px}}
+@media (min-width:1181px) and (max-width:1400px){.page :is(td,th){padding-inline:6px 4px}.page tr>:first-child{width:108px!important}.page tr>:nth-child(4){width:0;padding:0;border:0;font-size:0}.page tfoot td{white-space:nowrap}}
+@media (min-width:1181px) and (max-width:1275px){.page td,.page th{font-size:13.5px}.page tr>:first-child{width:96px!important}}
 @media (max-width:1180px){
   .page{padding:0 62px 0 16px}.page.droite{padding:0 16px 0 62px}.page th,.page td{padding:0 6px}
   .page table,.page thead,.page tbody,.page tfoot{display:block}.page tr{display:grid;grid-template-columns:94px 1fr 44px}.page tfoot tr{grid-template-columns:1fr}.page tfoot td:first-child{display:none}.page tfoot td+td{border:0;padding-left:0}.page{font-size:15px;font-stretch:80%}

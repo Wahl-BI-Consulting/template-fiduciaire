@@ -396,4 +396,6 @@ input[type=checkbox]:checked{border-color:var(--vert);background:var(--vert) url
   .lignes li{display:flex;justify-content:space-between;padding:1.7mm 0 .8mm;border-bottom:.2mm dotted #000}.lignes li span+span{width:46mm;font-size:9pt}
   .feuille .notes{flex:1 1 0;min-height:0;margin-bottom:5mm;background:repeating-linear-gradient(transparent 0 8.4mm,#9DB3A7 8.4mm 8.6mm)}
 }
+/* Contraste forcé par le système : les fonds sont effacés, le choix fait doit rester visible */
+@media (forced-colors:active){input[type=checkbox]:checked{forced-color-adjust:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

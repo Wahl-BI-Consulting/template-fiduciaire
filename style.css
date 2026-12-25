@@ -286,7 +286,7 @@ input[type=checkbox]:checked{border-color:var(--vert);background:var(--vert) url
 .equipe label:has(:checked) b{color:var(--vert)}
 .saisie .apporter{margin-top:8px;font-weight:600}.saisie .champ{margin-top:18px}.deux{display:grid;grid-template-columns:2fr 1fr;gap:0 18px}
 .saisie select{font-stretch:86%;padding-right:32px;background-position:right 11px center}.saisie .bouton{margin-top:24px}
-.recap{display:block;margin-top:22px}.recap:not(:empty){padding:22px 24px;background:var(--pale);border:1.5px solid var(--vert);border-radius:3px}
+.recap{display:block;margin-top:22px;overflow-wrap:anywhere}.recap:not(:empty){padding:22px 24px;background:var(--pale);border:1.5px solid var(--vert);border-radius:3px}
 .recap p+p{margin-top:8px}
 .rdv address{font-style:normal;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:18px 72px;padding-top:8px}
 .rdv address a{display:inline-block;padding:3px 0}
@@ -360,11 +360,11 @@ input[type=checkbox]:checked{border-color:var(--vert);background:var(--vert) url
 }
 @media (max-width:480px){
   .folio span+span{display:none}.page{font-size:16px;font-stretch:86%}.page tr{grid-template-columns:1fr 48px;padding:6px 0}.page td{height:auto;line-height:24px;padding-left:0}.page td+td{border:0}
-  .page tbody td:first-child{font-size:15px;color:var(--gris)}.page tbody td:nth-child(2){grid-area:2/1}.page tbody td:last-child{grid-area:1/2/3/3;align-self:center}
+  .page tbody td:first-child{font-size:15px;color:var(--gris)}.page tbody td:nth-child(2){grid-area:2/1;white-space:normal}.page tbody td:last-child{grid-area:1/2/3/3;align-self:center}
   .page tfoot tr{grid-template-columns:1fr;padding:10px 0}.page tfoot td{white-space:normal;height:auto;line-height:1.4;overflow:visible}
   .lecture{padding:12px 16px 14px;min-height:96px}
   .deux,.reglage,.situation,.inter ul,.facade{grid-template-columns:minmax(0,1fr)}
-  .intercalaires{margin:0 6px}.inter{padding:12px 16px 52px}.inter legend{left:calc(6px + var(--i)*(100% - 246px)/4);padding-inline:14px}.facade{padding:22px 18px}.facade .bouton{justify-self:start}.equipe b{font-size:30px}
+  .intercalaires{margin:0 6px}.inter{padding:12px 16px 52px}.inter legend{left:calc(6px + var(--i)*(100% - 246px)/4);padding-inline:14px;white-space:normal}.facade{padding:22px 18px}.facade .bouton{justify-self:start}.equipe b{font-size:30px}
   .bouton{font-size:16px}.fiche table{font-size:15px}.fiche th,.fiche td{padding-left:6px}.fiche .somme.grand td,.fiche .somme.grand th{font-size:16px}
 }
 /* Feuille A4 : le site s'efface, il ne reste que le document */

@@ -343,7 +343,7 @@ function calculSalaire() {
   const parts = partsSalaire(r); $$("#barre span").forEach((e, i) => { e.style.flexGrow = parts[i][2]; });
   $("#parts").innerHTML = parts.map(([c, t, , p]) => `<span class="${c}"><b>${pourCent(p)}</b> ${t}</span>`).join("");
   $("#paie-note").textContent = notesSalaire(r, v).join(" ");
-  exclus.textContent = r.manque.length ? `Pas encore compté : ${enListe(r.manque)}. Le coût réel est donc plus élevé.` : "Les postes habituels d’une fiche de salaire sont tous comptés.";
+  exclus.textContent = r.manque.length ? `Pas encore compté : ${enListe(r.manque)}. ${r.manque.every((t) => t.endsWith("côté employé")) ? "Le net versé est donc plus bas." : "Le coût réel est donc plus élevé."}` : "Les postes habituels d’une fiche de salaire sont tous comptés.";
 }
 function notesSalaire(r, v) {
   return [pourCentFrancs(r), r.brutAn > PLAFOND && `Les cotisations chômage${v["laa-e"] != null || v["laa-p"] != null ? " et LAA" : ""} se calculent sur CHF${NB}148’200 de salaire par an au plus${NB}: le plafond est atteint ici.`, r.n === 13 && "L’année comprend le 13e salaire.",

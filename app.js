@@ -195,8 +195,8 @@ dClot.innerHTML = cloture.innerHTML;
 let exercice = {};
 function classer() {
   // L'exercice en cours de bouclement : le premier dont le délai de deux mois n'est pas passé
-  let an = lire(AUJ).a - 1; const c = etat.cloture; while (jour(an, c + 3, 1) - 1 < AUJ) an++;
-  exercice = { fin: jour(an, c + 1, 1) - 1, remise: ouvreAvant(jour(an, c + 3, 1) - 1) };
+  let an = lire(AUJ).a - 1; const c = etat.cloture; const remise = () => ouvreAvant(jour(an, c + 3, 1) - 1); while (remise() < AUJ) an++;
+  exercice = { fin: jour(an, c + 1, 1) - 1, remise: remise() };
   const x = lire(exercice.fin), au = `au ${premier(x.j)}${NB}${MOIS[x.m]} ${x.a}`; $$(".au", situation).forEach((e) => { e.textContent = au; });
   const e = situation.elements; let rang = 0;
   for (const i of inters) {

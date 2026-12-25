@@ -38,7 +38,7 @@ const finFevrier = (a) => jour(a, 2, 1) - 1;
 function echeances(debut, fin) {
   const l = [], met = (n, libelle, qui, loi, detail) => { if (n >= debut && n <= fin) l.push({ n, libelle, qui, loi, detail }); };
   const d = lire(debut), nbMois = Math.ceil((fin - debut) / 28) + 2;
-  for (let k = -1; k < nbMois; k++) {
+  for (let k = -2; k < nbMois; k++) { // deux mois en arrière : la TVA du 4e trimestre, née en janvier, tombe le 1er mars
     const { a, m } = lire(jour(d.a, d.m + k, 1)), prec = MOIS[(m + 11) % 12], tr = (m / 3 + 3) % 4;
     met(ouvreApres(jour(a, m, 5)), `Pièces ${de(prec)} à déposer`, "Vous", false, "Factures et relevés bancaires, en ligne ou à la fiduciaire.");
     if (etat.avs === 1) met(jour(a, m, 10), `Cotisations AVS ${de(prec)}`, "Bureau", true, "Paiement dû dans les dix jours après la fin du mois (art. 34 RAVS).");

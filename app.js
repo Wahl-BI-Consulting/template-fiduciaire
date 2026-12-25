@@ -249,7 +249,7 @@ reglage.addEventListener("submit", (e) => {
 /* ---------- Montants : tout se calcule en centimes entiers ---------- */
 const francs = (c) => { const s = Math.abs(c); return (c < 0 ? "−" : "") + String(Math.floor(s / 100)).replace(/\B(?=(\d{3})+$)/g, "’") + "." + String(s % 100).padStart(2, "0"); };
 const lireMontant = (t) => { const s = t.replace(/[\s\u00a0\u202f'’]|chf|\.[-–—]$/gi, "").replace(",", "."); return /^\d{1,9}(\.\d{1,2})?$/.test(s) ? Math.round(parseFloat(s) * 100) : NaN; };
-const cinq = (c) => Math.round(c / 5) * 5;
+const cinq = (c) => Math.round(+(c / 5).toFixed(6)) * 5; // sans l'erreur des nombres à virgule : 6’850.– à 0,35 % font 24.–
 function erreur(champ, message) {
   const p = $("#" + champ.getAttribute("aria-describedby")); p.textContent = message || ""; p.hidden = !message;
   message ? champ.setAttribute("aria-invalid", "true") : champ.removeAttribute("aria-invalid"); return !message;

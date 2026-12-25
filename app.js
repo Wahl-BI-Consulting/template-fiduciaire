@@ -11,7 +11,8 @@ const premier = (j) => j === 1 ? "1er" : String(j);
 const long = (n) => { const d = lire(n); return `${SEMAINE[d.s]} ${premier(d.j)} ${MOIS[d.m]}`; };
 const longAn = (n) => `${long(n)} ${lire(n).a}`;
 const de = (mois) => /^[ao]/.test(mois) ? "d’" + mois : "de " + mois;
-const maint = new Date(), AUJ = jour(maint.getFullYear(), maint.getMonth(), maint.getDate());
+const aujourdhui = () => { const d = new Date(); return jour(d.getFullYear(), d.getMonth(), d.getDate()); };
+let AUJ = aujourdhui();
 const calme = matchMedia("(prefers-reduced-motion: reduce)"), etroit = matchMedia("(max-width: 980px)");
 const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -373,7 +374,10 @@ $("#form-feuille").addEventListener("submit", (e) => {
 
 /* ---------- Rendez-vous ---------- */
 const formRdv = $("#form-rdv"), jours = $("#jour");
-for (let n = AUJ + 1, k = 0; k < 10; n++) if (!ferme(n)) { jours.add(new Option(longAn(n), n)); k++; }
+function proposerJours() {
+  const garde = jours.value; jours.replaceChildren();
+  for (let n = AUJ + 1, k = 0; k < 10; n++) if (!ferme(n)) { jours.add(new Option(longAn(n), n, false, String(n) === garde)); k++; }
+}
 formRdv.addEventListener("submit", (e) => {
   e.preventDefault(); const nom = $("#nom"), mail = $("#courriel"), v = mail.value.trim();
   const a = erreur(nom, nom.value.trim().length > 1 ? "" : "Indiquez un nom pour préparer l’entretien."), b = erreur(mail, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Indiquez une adresse complète, par exemple nom@entreprise.ch.");
@@ -390,5 +394,7 @@ const menu = $(".menu"), nav = $("#navigation"), ouvrir = (o) => { menu.setAttri
 menu.addEventListener("click", () => ouvrir(menu.getAttribute("aria-expanded") !== "true"));
 nav.addEventListener("click", (e) => e.target.closest("a") && ouvrir(false));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("ouvert")) { ouvrir(false); menu.focus(); } });
-$$(".mois li")[lire(AUJ).m].classList.add("ici");
-regler(); calculTva(); calculSalaire();
+function dater() { $$(".mois li").forEach((x, m) => x.classList.toggle("ici", m === lire(AUJ).m)); proposerJours(); regler(); }
+dater(); calculTva(); calculSalaire();
+// Page restée ouverte la nuit : à minuit, tout repart du nouveau jour
+setInterval(() => { const n = aujourdhui(); if (n !== AUJ) { AUJ = n; dater(); } }, 20000);

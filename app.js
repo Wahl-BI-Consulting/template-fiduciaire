@@ -66,7 +66,7 @@ function echeances(debut, fin) {
 // Un délai qui tombe un jour fermé : la date utile est le dernier jour ouvré avant
 const veille = (n) => {
   if (!ferme(n)) return ""; const v = ouvreAvant(n), x = lire(v);
-  return `Dernier jour ouvré avant : ${x.m === lire(n).m ? `${SEMAINE[x.s]} ${premier(x.j)}` : long(v)}.`;
+  return `Dernier jour ouvré : ${x.m === lire(n).m ? `${SEMAINE[x.s]} ${premier(x.j)}` : long(v)}.`;
 };
 
 const livre = $("#livre"), gauche = $("#page-gauche"), droite = $("#page-droite"), curseur = $("#curseur"), lecture = $("#lecture"), regle = $("#regle"), stylo = $("#stylo"), affichage = $("#affichage");
@@ -243,7 +243,7 @@ reglage.addEventListener("submit", (e) => {
   e.preventDefault(); const loi = $("#r-lignes").value === "loi", r = $("#r-rappel");
   const l = echeances(AUJ, AUJ + 364).filter((x) => x.loi || !loi);
   agenda(l.map((x) => ({ n: x.n, titre: x.libelle, detail: x.detail })), +r.value, "registre-merivaux.ics");
-  $("#ics-registre-etat").textContent = `${l.length} dates enregistrées, rappel ${r.selectedOptions[0].text}.`;
+  $("#ics-registre-etat").textContent = `${l.length} dates dans le fichier créé, avec un rappel ${r.selectedOptions[0].text}.`;
 });
 
 /* ---------- Montants : tout se calcule en centimes entiers ---------- */
@@ -337,7 +337,7 @@ function calculSalaire() {
   const juste = erreur(brut, ok ? "" : "Indiquez un salaire mensuel entre 500 et 100’000 francs."), r = juste && coutSalaire(m, +formSal.elements.mois.value, v);
   paie = r && r.net > 0 ? r : null; $("#barre").hidden = !paie; $("#form-feuille button").disabled = !paie;
   if (!paie) {
-    lignesPaie.innerHTML = `<tr><th scope="row" colspan="4">${r ? "Les retenues dépassent le salaire brut : vérifiez les parts de l’employé." : "En attente d’un salaire"}</th></tr>`; $("#parts").textContent = $("#paie-note").textContent = ""; return;
+    lignesPaie.innerHTML = `<tr><th scope="row" colspan="4">${r ? "Les retenues dépassent le salaire brut : vérifiez les parts de l’employé." : "Indiquez un salaire brut."}</th></tr>`; $("#parts").textContent = $("#paie-note").textContent = ""; return;
   }
   lignesPaie.innerHTML = lignesSalaire(r);
   const parts = partsSalaire(r); $$("#barre span").forEach((e, i) => { e.style.flexGrow = parts[i][2]; });
@@ -346,7 +346,7 @@ function calculSalaire() {
   exclus.textContent = r.manque.length ? `Pas encore compté : ${enListe(r.manque)}. Le coût réel est donc plus élevé.` : "Les postes habituels d’une fiche de salaire sont tous comptés.";
 }
 function notesSalaire(r, v) {
-  return [pourCentFrancs(r), r.brutAn > PLAFOND && `L’assurance-chômage${v["laa-e"] != null || v["laa-p"] != null ? " et la LAA s’arrêtent" : " s’arrête"} à CHF${NB}148’200 de salaire par an : le plafond est atteint ici.`, r.n === 13 && "L’année comprend le 13e salaire.",
+  return [pourCentFrancs(r), r.brutAn > PLAFOND && `Les cotisations chômage${v["laa-e"] != null || v["laa-p"] != null ? " et LAA" : ""} se calculent sur CHF${NB}148’200 de salaire par an au plus${NB}: le plafond est atteint ici.`, r.n === 13 && "L’année comprend le 13e salaire.",
     v["lpp-e"] != null && v["lpp-p"] != null && v["lpp-p"] < v["lpp-e"] && "Sur l’ensemble du personnel, l’entreprise paie au moins autant de cotisations LPP que les employés (art. 66 LPP).", "Chaque cotisation est arrondie à 5 centimes."].filter(Boolean);
 }
 brut.addEventListener("input", () => { const m = lireMontant(brut.value); if (m) glisse.value = m / 100; calculSalaire(); });

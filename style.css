@@ -92,7 +92,7 @@ h1{font-size:clamp(40px,4.05vw,60px)}
 .page tbody tr:not(.vide):hover{background:rgba(10,92,59,.07)}
 .page tr.vise{background:rgba(10,92,59,.14)!important}
 .page .loi td{font-weight:600}
-.page :is(th,td):nth-child(3){padding-inline:7px 4px}
+.page td:nth-child(2){padding-right:1px}.page :is(th,td):nth-child(3){padding-inline:7px 4px}
 .page tfoot td{font-weight:600;border-left:0}.page tfoot td+td{border-left:1px solid #A9CDB8}
 .page tfoot b{border-bottom:3px double var(--encre);padding-bottom:1px;font-weight:600}
 .signet{position:absolute;left:calc(50% + 7px);top:14px;bottom:-22px;width:13px;pointer-events:none;background:linear-gradient(90deg,#0C6B45,#39A878 35%,#1C8558 60%,#0A5C3B);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);filter:drop-shadow(2px 1px 1px rgba(0,0,0,.4))}
@@ -311,7 +311,7 @@ input[type=checkbox]:checked{border-color:var(--vert);background:var(--vert) url
 /* Écran bas : le livre entier tient sous le titre */
 @media (min-width:1181px) and (max-height:760px){:root{--h:28px}.page{font-size:15px}.accueil{padding-top:12px}.annonce{margin-bottom:18px}h1{font-size:42px}.annonce p{font-size:16px}.annonce p+p{margin-top:10px}.accueil .bouton{min-height:44px}}
 @media (max-width:1400px){.reglage{grid-template-columns:repeat(3,minmax(0,1fr))}.reglage .bouton{justify-self:start}.reglage .aide,.reglage .aide+.aide{grid-column:1/-1;text-align:left}}
-@media (min-width:1181px) and (max-width:1400px){.page :is(td,th){padding-inline:6px 4px}.page tr>:first-child{width:108px!important}.page tr>:nth-child(4){width:0;padding:0;border:0;font-size:0}.page tfoot td{white-space:nowrap}}
+@media (min-width:1181px) and (max-width:1435px){.page :is(td,th){padding-inline:6px 4px}.page tr>:first-child{width:108px!important}.page tr>:nth-child(4){width:0;padding:0;border:0;font-size:0}.page tfoot td{white-space:nowrap}}
 @media (min-width:1181px) and (max-width:1275px){.page td,.page th{font-size:13.5px}.page tr>:first-child{width:96px!important}}
 @media (max-width:1180px){
   .page{padding:0 62px 0 16px}.page.droite{padding:0 16px 0 62px}.page th,.page td{padding:0 6px}
